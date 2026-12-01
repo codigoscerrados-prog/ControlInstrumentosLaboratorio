@@ -1,4 +1,4 @@
-﻿@page "/laboratorios"
+@page "/laboratorios"
 
 @using BlazorApp1.Components.Models
 @using BlazorApp1.Components.Shared
@@ -21,6 +21,38 @@
             + Nuevo laboratorio
         </button>
     }
+</div>
+
+
+<div class="ci-card ci-filter-card">
+
+    <div class="ci-search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input class="ci-input"
+               @bind="busqueda"
+               @bind:event="oninput"
+               placeholder="Buscar por nombre, RUC, teléfono o correo..." />
+    </div>
+
+    <select class="ci-input ci-filter-select"
+            @bind="estadoFiltro">
+        <option value="">Todos los estados</option>
+        <option value="ACTIVO">ACTIVO</option>
+        <option value="INACTIVO">INACTIVO</option>
+    </select>
+
+    @if (TieneFiltrosActivos)
+    {
+        <button type="button"
+                class="ci-btn ci-btn-light ci-filter-clear"
+                @onclick="LimpiarFiltros">
+            Limpiar
+        </button>
+    }
+
 </div>
 
 
@@ -57,17 +89,17 @@ else
 
                 <tbody>
 
-                    @if (!laboratorios.Any())
+                    @if (!Filtrados.Any())
                     {
                         <tr>
                             <td colspan="6">
-                                No existen laboratorios registrados.
+                                No se encontraron laboratorios.
                             </td>
                         </tr>
                     }
                     else
                     {
-                        @foreach (var laboratorio in laboratorios)
+                        @foreach (var laboratorio in Filtrados)
                         {
                             <tr>
 
@@ -128,6 +160,36 @@ else
     private bool cargando = true;
 
     private string error = "";
+
+    private string busqueda = "";
+
+    private string estadoFiltro = "";
+
+    private bool TieneFiltrosActivos =>
+        !string.IsNullOrWhiteSpace(busqueda)
+        || !string.IsNullOrWhiteSpace(estadoFiltro);
+
+    private IEnumerable<LaboratorioCalibracionUi> Filtrados =>
+        laboratorios.Where(x =>
+            (
+                string.IsNullOrWhiteSpace(busqueda)
+                || (x.Nombre ?? "").Contains(busqueda, StringComparison.OrdinalIgnoreCase)
+                || (x.Ruc ?? "").Contains(busqueda, StringComparison.OrdinalIgnoreCase)
+                || (x.Telefono ?? "").Contains(busqueda, StringComparison.OrdinalIgnoreCase)
+                || (x.Correo ?? "").Contains(busqueda, StringComparison.OrdinalIgnoreCase)
+            )
+            &&
+            (
+                string.IsNullOrWhiteSpace(estadoFiltro)
+                || string.Equals(x.Estado, estadoFiltro, StringComparison.OrdinalIgnoreCase)
+            )
+        );
+
+    private void LimpiarFiltros()
+    {
+        busqueda = "";
+        estadoFiltro = "";
+    }
 
     private void Ver(long id)
     {

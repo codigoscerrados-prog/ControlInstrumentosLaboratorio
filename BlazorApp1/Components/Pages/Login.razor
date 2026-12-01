@@ -1,4 +1,4 @@
-﻿@page "/"
+@page "/"
 @page "/login"
 
 @layout BlazorApp1.Components.Layout.EmptyLayout
@@ -10,11 +10,19 @@
 
     <div class="ci-login-card">
 
-        
+        <div class="ci-login-brand">
+            <span class="ci-brand-logo" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 3h6l1 7-4 11-4-11 1-7z"/>
+                    <path d="M8 10h8"/>
+                </svg>
+            </span>
+            <span class="ci-brand-text">LabControl</span>
+        </div>
 
-        <h1>Control de Instrumentos</h1>
+        <h1>Bienvenido</h1>
 
-        <p>Gestión de instrumentos de laboratorio</p>
+        <p class="ci-login-subtitle">Gestión y control metrológico de instrumentos de laboratorio</p>
 
         <form @onsubmit="Ingresar"
               @onsubmit:preventDefault="true"

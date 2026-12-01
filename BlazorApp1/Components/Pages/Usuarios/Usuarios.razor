@@ -1,4 +1,4 @@
-﻿@page "/usuarios"
+@page "/usuarios"
 
 @using BlazorApp1.Components.Models
 @using BlazorApp1.Components.Shared
@@ -36,91 +36,133 @@
         No tiene permisos para acceder a esta sección.
     </div>
 }
-else if (cargando)
-{
-    <div class="ci-card">
-        Cargando usuarios...
-    </div>
-}
-else if (!string.IsNullOrWhiteSpace(error))
-{
-    <div class="ci-message-error">
-        @error
-    </div>
-}
 else
 {
-    <div class="ci-card">
+    <div class="ci-card ci-filter-card">
 
-        <div class="ci-table-wrap">
-
-            <table class="ci-table">
-
-                <thead>
-                    <tr>
-                        <th>Usuario</th>
-                        <th>Correo</th>
-                        <th>Rol</th>
-                        <th>Estado</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-                    @if (!usuarios.Any())
-                    {
-                        <tr>
-                            <td colspan="5">
-                                No existen usuarios registrados.
-                            </td>
-                        </tr>
-                    }
-                    else
-                    {
-                        @foreach (var usuario in usuarios)
-                        {
-                            <tr>
-
-                                <td>
-                                    <strong>
-                                        @usuario.Login
-                                    </strong>
-                                </td>
-
-                                <td>
-                                    @(string.IsNullOrWhiteSpace(
-                                        usuario.Email)
-                                        ? "-"
-                                        : usuario.Email)
-                                </td>
-
-                                <td>
-                                    @ObtenerRol(usuario)
-                                </td>
-
-                                <td>
-                                    <EstadoBadge Estado="@ObtenerEstado(usuario)" />
-                                </td>
-
-                                <td>
-                                    <button class="ci-btn ci-btn-light"
-                                            @onclick="() => Editar(usuario.Login)">
-                                        Editar
-                                    </button>
-                                </td>
-
-                            </tr>
-                        }
-                    }
-
-                </tbody>
-
-            </table>
-
+        <div class="ci-search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input class="ci-input"
+                   @bind="busqueda"
+                   @bind:event="oninput"
+                   placeholder="Buscar por usuario o correo..." />
         </div>
 
+        <select class="ci-input ci-filter-select"
+                @bind="rolFiltro">
+            <option value="">Todos los roles</option>
+            <option value="ADMIN">ADMIN</option>
+            <option value="TECNICO">TECNICO</option>
+            <option value="CONSULTA">CONSULTA</option>
+        </select>
+
+        <select class="ci-input ci-filter-select"
+                @bind="estadoFiltro">
+            <option value="">Todos los estados</option>
+            <option value="ACTIVO">ACTIVO</option>
+            <option value="INACTIVO">INACTIVO</option>
+        </select>
+
+        @if (TieneFiltrosActivos)
+        {
+            <button type="button"
+                    class="ci-btn ci-btn-light ci-filter-clear"
+                    @onclick="LimpiarFiltros">
+                Limpiar
+            </button>
+        }
+
     </div>
+
+    @if (cargando)
+    {
+        <div class="ci-card">
+            Cargando usuarios...
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(error))
+    {
+        <div class="ci-message-error">
+            @error
+        </div>
+    }
+    else
+    {
+        <div class="ci-card">
+
+            <div class="ci-table-wrap">
+
+                <table class="ci-table">
+
+                    <thead>
+                        <tr>
+                            <th>Usuario</th>
+                            <th>Correo</th>
+                            <th>Rol</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (!Filtrados.Any())
+                        {
+                            <tr>
+                                <td colspan="5">
+                                    No se encontraron usuarios.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var usuario in Filtrados)
+                            {
+                                <tr>
+
+                                    <td>
+                                        <strong>
+                                            @usuario.Login
+                                        </strong>
+                                    </td>
+
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(
+                                            usuario.Email)
+                                            ? "-"
+                                            : usuario.Email)
+                                    </td>
+
+                                    <td>
+                                        @ObtenerRol(usuario)
+                                    </td>
+
+                                    <td>
+                                        <EstadoBadge Estado="@ObtenerEstado(usuario)" />
+                                    </td>
+
+                                    <td>
+                                        <button class="ci-btn ci-btn-light"
+                                                @onclick="() => Editar(usuario.Login)">
+                                            Editar
+                                        </button>
+                                    </td>
+
+                                </tr>
+                            }
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    }
 }
 
 
@@ -131,6 +173,43 @@ else
     private bool cargando = true;
 
     private string error = "";
+
+    private string busqueda = "";
+
+    private string rolFiltro = "";
+
+    private string estadoFiltro = "";
+
+    private bool TieneFiltrosActivos =>
+        !string.IsNullOrWhiteSpace(busqueda)
+        || !string.IsNullOrWhiteSpace(rolFiltro)
+        || !string.IsNullOrWhiteSpace(estadoFiltro);
+
+    private IEnumerable<JhiUserUi> Filtrados =>
+        usuarios.Where(u =>
+            (
+                string.IsNullOrWhiteSpace(busqueda)
+                || (u.Login ?? "").Contains(busqueda, StringComparison.OrdinalIgnoreCase)
+                || (u.Email ?? "").Contains(busqueda, StringComparison.OrdinalIgnoreCase)
+            )
+            &&
+            (
+                string.IsNullOrWhiteSpace(rolFiltro)
+                || string.Equals(ObtenerRol(u), rolFiltro, StringComparison.OrdinalIgnoreCase)
+            )
+            &&
+            (
+                string.IsNullOrWhiteSpace(estadoFiltro)
+                || string.Equals(ObtenerEstado(u), estadoFiltro, StringComparison.OrdinalIgnoreCase)
+            )
+        );
+
+    private void LimpiarFiltros()
+    {
+        busqueda = "";
+        rolFiltro = "";
+        estadoFiltro = "";
+    }
 
 
     protected override async Task OnInitializedAsync()

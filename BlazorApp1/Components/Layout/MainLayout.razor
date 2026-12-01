@@ -10,94 +10,169 @@
 {
     <div class="ci-shell">
 
-        <aside class="ci-sidebar">
-
-            <div class="ci-brand">
-
-                
-
-                <div>
-                    <strong>
-                        Control de Instrumentos
-                    </strong>
-
-                    <small>
-                        Laboratorio
-                    </small>
-                </div>
-               
-
-            </div>
-           
-            <nav class="ci-nav">
-
-                <NavLink href="/dashboard">
-                    Dashboard
-                </NavLink>
-
-                <NavLink href="/instrumentos"
-                         Match="NavLinkMatch.Prefix">
-                    Instrumentos
-                </NavLink>
-
-                <NavLink href="/calibraciones"
-                         Match="NavLinkMatch.Prefix">
-                    Calibraciones
-                </NavLink>
-
-                <NavLink href="/laboratorios"
-                         Match="NavLinkMatch.Prefix">
-                    Laboratorios
-                </NavLink>
-
-                <NavLink href="/grupos"
-                         Match="NavLinkMatch.Prefix">
-                    Grupos
-                </NavLink>
-
-                <NavLink href="/tipos-instrumento"
-                         Match="NavLinkMatch.Prefix">
-                    Tipos de instrumento
-                </NavLink>
-
-                @if (Session.EsAdmin)
-                {
-                    <NavLink href="/usuarios"
-                             Match="NavLinkMatch.Prefix">
-                        Usuarios
-                    </NavLink>
-
-                    <NavLink href="/roles"
-                             Match="NavLinkMatch.Prefix">
-                        Roles
-                    </NavLink>
-                }
-
-                <div class="ci-nav-separator"></div>
-
+        <!-- TOP BAR -->
+        <header class="ci-topbar">
+            <div class="ci-topbar-left">
                 <button type="button"
-                        class="ci-logout-link"
-                        @onclick="CerrarSesion">
-                    Cerrar sesión
+                        class="ci-icon-pill ci-menu-toggle"
+                        aria-label="Abrir menú"
+                        aria-expanded="@menuAbierto"
+                        @onclick="ToggleMenu">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="3" y1="6" x2="21" y2="6"/>
+                        <line x1="3" y1="12" x2="21" y2="12"/>
+                        <line x1="3" y1="18" x2="21" y2="18"/>
+                    </svg>
                 </button>
 
-            </nav>
-            <div class="ci-user-info">
-
-                <strong>
-                    @Session.Username
-                </strong>
-
-                <small>
-                    @Session.Rol
-                </small>
-
+                <a href="/dashboard" class="ci-brand-pill">
+                    <span class="ci-brand-logo" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 3h6l1 7-4 11-4-11 1-7z"/>
+                            <path d="M8 10h8"/>
+                        </svg>
+                    </span>
+                    <span class="ci-brand-text">LabControl</span>
+                </a>
             </div>
-        </aside>
 
-        <main class="ci-main">
-            @Body
-        </main>
+            <div class="ci-topbar-right">
+                <div class="ci-user-pill">
+                    <span class="ci-user-avatar">
+                        @(string.IsNullOrWhiteSpace(Session.Username) ? "U" : Session.Username.Substring(0, 1).ToUpperInvariant())
+                    </span>
+                    <div class="ci-user-meta">
+                        <strong>@Session.Username</strong>
+                        <small>@Session.Rol</small>
+                    </div>
+                </div>
+
+                <button type="button"
+                        class="ci-icon-pill ci-logout-icon-btn"
+                        title="Cerrar sesión"
+                        @onclick="CerrarSesion">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        @if (menuAbierto)
+        {
+            <div class="ci-drawer-backdrop" @onclick="CerrarMenu"></div>
+        }
+
+        <!-- BODY WITH UNIFIED SIDEBAR (ICON + LABEL) + MAIN CONTENT -->
+        <div class="ci-workspace">
+            <aside class="ci-sidebar-nav @(menuAbierto ? "is-open" : "")" aria-label="Menú principal">
+                <div class="ci-sidebar-mobile-head">
+                    <span class="ci-brand-text">Menú</span>
+                    <button type="button"
+                            class="ci-icon-pill ci-drawer-close"
+                            aria-label="Cerrar menú"
+                            @onclick="CerrarMenu">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <nav class="ci-nav-list" @onclick="CerrarMenu">
+                    <NavLink href="/dashboard" class="ci-nav-item">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                        </svg>
+                        <span>Dashboard</span>
+                    </NavLink>
+
+                    <NavLink href="/instrumentos" Match="NavLinkMatch.Prefix" class="ci-nav-item">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                        </svg>
+                        <span>Instrumentos</span>
+                    </NavLink>
+
+                    <NavLink href="/calibraciones" Match="NavLinkMatch.Prefix" class="ci-nav-item">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="9"/>
+                            <polyline points="12 7 12 12 15 15"/>
+                        </svg>
+                        <span>Calibraciones</span>
+                    </NavLink>
+
+                    <NavLink href="/laboratorios" Match="NavLinkMatch.Prefix" class="ci-nav-item">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 3h6v5l4.5 9A2 2 0 0 1 17.7 20H6.3a2 2 0 0 1-1.8-3L9 8V3z"/>
+                            <line x1="6" y1="3" x2="18" y2="3"/>
+                        </svg>
+                        <span>Laboratorios</span>
+                    </NavLink>
+
+                    <NavLink href="/grupos" Match="NavLinkMatch.Prefix" class="ci-nav-item">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+                            <polyline points="2 17 12 22 22 17"/>
+                            <polyline points="2 12 12 17 22 12"/>
+                        </svg>
+                        <span>Grupos</span>
+                    </NavLink>
+
+                    <NavLink href="/tipos-instrumento" Match="NavLinkMatch.Prefix" class="ci-nav-item">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
+                            <line x1="7" y1="7" x2="7.01" y2="7"/>
+                        </svg>
+                        <span>Tipos</span>
+                    </NavLink>
+
+                    @if (Session.EsAdmin)
+                    {
+                        <div class="ci-nav-divider"></div>
+
+                        <NavLink href="/usuarios" Match="NavLinkMatch.Prefix" class="ci-nav-item">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                <circle cx="9" cy="7" r="4"/>
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                            </svg>
+                            <span>Usuarios</span>
+                        </NavLink>
+
+                        <NavLink href="/roles" Match="NavLinkMatch.Prefix" class="ci-nav-item">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            </svg>
+                            <span>Roles</span>
+                        </NavLink>
+                    }
+                </nav>
+
+                <div class="ci-sidebar-footer">
+                    <button type="button"
+                            class="ci-nav-item ci-nav-logout"
+                            @onclick="CerrarSesion">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                            <polyline points="16 17 21 12 16 7"/>
+                            <line x1="21" y1="12" x2="9" y2="12"/>
+                        </svg>
+                        <span>Cerrar sesión</span>
+                    </button>
+                </div>
+            </aside>
+
+            <main class="ci-main">
+                @Body
+            </main>
+        </div>
 
     </div>
 }
@@ -110,7 +185,18 @@ else if (!sesionCargada)
 
 @code {
     private bool sesionCargada;
+    private bool menuAbierto;
     private DotNetObjectReference<MainLayout>? dotNetReference;
+
+    private void ToggleMenu()
+    {
+        menuAbierto = !menuAbierto;
+    }
+
+    private void CerrarMenu()
+    {
+        menuAbierto = false;
+    }
 
     protected override async Task OnAfterRenderAsync(
         bool firstRender)

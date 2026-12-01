@@ -1,4 +1,4 @@
-﻿@page "/roles"
+@page "/roles"
 
 @using BlazorApp1.Components.Models
 @using BlazorApp1.Services
@@ -17,6 +17,31 @@
             Roles definidos para el control de acceso al sistema.
         </p>
     </div>
+
+</div>
+
+
+<div class="ci-card ci-filter-card">
+
+    <div class="ci-search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input class="ci-input"
+               @bind="busqueda"
+               @bind:event="oninput"
+               placeholder="Buscar por rol, authority o descripción..." />
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(busqueda))
+    {
+        <button type="button"
+                class="ci-btn ci-btn-light ci-filter-clear"
+                @onclick="LimpiarFiltros">
+            Limpiar
+        </button>
+    }
 
 </div>
 
@@ -51,17 +76,17 @@ else
 
                 <tbody>
 
-                    @if (!roles.Any())
+                    @if (!Filtrados.Any())
                     {
                         <tr>
                             <td colspan="3">
-                                No existen roles registrados.
+                                No se encontraron roles.
                             </td>
                         </tr>
                     }
                     else
                     {
-                        @foreach (var rol in roles)
+                        @foreach (var rol in Filtrados)
                         {
                             <tr>
 
@@ -103,6 +128,21 @@ else
 
     private string error =
         "";
+
+    private string busqueda = "";
+
+    private IEnumerable<AuthorityUi> Filtrados =>
+        roles.Where(r =>
+            string.IsNullOrWhiteSpace(busqueda)
+            || ObtenerNombreRol(r.Name ?? "").Contains(busqueda, StringComparison.OrdinalIgnoreCase)
+            || (r.Name ?? "").Contains(busqueda, StringComparison.OrdinalIgnoreCase)
+            || ObtenerDescripcion(r.Name ?? "").Contains(busqueda, StringComparison.OrdinalIgnoreCase)
+        );
+
+    private void LimpiarFiltros()
+    {
+        busqueda = "";
+    }
 
 
     protected override async Task OnInitializedAsync()

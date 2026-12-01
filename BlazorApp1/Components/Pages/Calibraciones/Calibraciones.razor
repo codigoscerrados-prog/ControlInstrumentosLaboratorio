@@ -1,4 +1,4 @@
-﻿@page "/calibraciones"
+@page "/calibraciones"
 
 @using BlazorApp1.Components.Models
 @using BlazorApp1.Services
@@ -22,6 +22,55 @@
         <button class="ci-btn ci-btn-primary"
                 @onclick="Nueva">
             + Nueva calibración
+        </button>
+    }
+
+</div>
+
+
+<div class="ci-card ci-filter-card">
+
+    <div class="ci-search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input class="ci-input"
+               @bind="busqueda"
+               @bind:event="oninput"
+               placeholder="Buscar por instrumento, laboratorio o certificado..." />
+    </div>
+
+    <select class="ci-input ci-filter-select"
+            @bind="resultadoFiltro">
+        <option value="">Todos los resultados</option>
+        <option value="CONFORME">CONFORME</option>
+        <option value="NO_CONFORME">NO CONFORME</option>
+    </select>
+
+    <select class="ci-input ci-filter-select"
+            @bind="laboratorioFiltro">
+        <option value="">Todos los laboratorios</option>
+        @foreach (var lab in LaboratoriosDisponibles)
+        {
+            <option value="@lab">@lab</option>
+        }
+    </select>
+
+    <select class="ci-input ci-filter-select"
+            @bind="vigenciaFiltro">
+        <option value="">Todas las vigencias</option>
+        <option value="VIGENTE">Vigentes</option>
+        <option value="POR_VENCER">Por vencer (≤ 30 días)</option>
+        <option value="VENCIDA">Vencidas</option>
+    </select>
+
+    @if (TieneFiltrosActivos)
+    {
+        <button type="button"
+                class="ci-btn ci-btn-light ci-filter-clear"
+                @onclick="LimpiarFiltros">
+            Limpiar
         </button>
     }
 
@@ -65,17 +114,17 @@ else
 
                 <tbody>
 
-                    @if (!calibraciones.Any())
+                    @if (!Filtradas.Any())
                     {
                         <tr>
                             <td colspan="8">
-                                No existen calibraciones registradas.
+                                No se encontraron calibraciones.
                             </td>
                         </tr>
                     }
                     else
                     {
-                        @foreach (var c in calibraciones)
+                        @foreach (var c in Filtradas)
                         {
                             <tr>
 
@@ -152,6 +201,81 @@ else
     private bool cargando = true;
 
     private string error = "";
+
+    private string busqueda = "";
+
+    private string resultadoFiltro = "";
+
+    private string laboratorioFiltro = "";
+
+    private string vigenciaFiltro = "";
+
+    private bool TieneFiltrosActivos =>
+        !string.IsNullOrWhiteSpace(busqueda)
+        || !string.IsNullOrWhiteSpace(resultadoFiltro)
+        || !string.IsNullOrWhiteSpace(laboratorioFiltro)
+        || !string.IsNullOrWhiteSpace(vigenciaFiltro);
+
+    private IEnumerable<string> LaboratoriosDisponibles =>
+        calibraciones
+            .Select(ObtenerLaboratorio)
+            .Where(x => x != "-")
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(x => x);
+
+    private IEnumerable<CalibracionUi> Filtradas =>
+        calibraciones.Where(c =>
+        {
+            var lab = ObtenerLaboratorio(c);
+            var cod = ObtenerCodigoActivo(c);
+            var nom = c.Activo?.Nombre ?? "";
+            var cert = c.NumeroCertificado ?? "";
+
+            var coincideBusqueda =
+                string.IsNullOrWhiteSpace(busqueda)
+                || cod.Contains(busqueda, StringComparison.OrdinalIgnoreCase)
+                || nom.Contains(busqueda, StringComparison.OrdinalIgnoreCase)
+                || lab.Contains(busqueda, StringComparison.OrdinalIgnoreCase)
+                || cert.Contains(busqueda, StringComparison.OrdinalIgnoreCase);
+
+            var coincideResultado =
+                string.IsNullOrWhiteSpace(resultadoFiltro)
+                || string.Equals(c.Resultado, resultadoFiltro, StringComparison.OrdinalIgnoreCase);
+
+            var coincideLab =
+                string.IsNullOrWhiteSpace(laboratorioFiltro)
+                || string.Equals(lab, laboratorioFiltro, StringComparison.OrdinalIgnoreCase);
+
+            var coincideVigencia = true;
+            if (!string.IsNullOrWhiteSpace(vigenciaFiltro))
+            {
+                if (!c.FechaVencimiento.HasValue)
+                {
+                    coincideVigencia = false;
+                }
+                else
+                {
+                    var dias = (c.FechaVencimiento.Value.Date - DateTime.Today).Days;
+                    coincideVigencia = vigenciaFiltro switch
+                    {
+                        "VENCIDA" => dias < 0,
+                        "POR_VENCER" => dias >= 0 && dias <= 30,
+                        "VIGENTE" => dias > 30,
+                        _ => true
+                    };
+                }
+            }
+
+            return coincideBusqueda && coincideResultado && coincideLab && coincideVigencia;
+        });
+
+    private void LimpiarFiltros()
+    {
+        busqueda = "";
+        resultadoFiltro = "";
+        laboratorioFiltro = "";
+        vigenciaFiltro = "";
+    }
 
     private void Ver(long id)
     {
