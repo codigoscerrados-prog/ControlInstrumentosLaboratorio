@@ -112,12 +112,10 @@
     {
         mensaje = "";
 
-        if (string.IsNullOrWhiteSpace(usuario) ||
-            string.IsNullOrWhiteSpace(password))
+        var validacion = FormValidator.ValidarLogin(usuario, password);
+        if (!validacion.IsValid)
         {
-            mensaje =
-                "Ingrese usuario y contraseña.";
-
+            mensaje = validacion.FirstError;
             return;
         }
 

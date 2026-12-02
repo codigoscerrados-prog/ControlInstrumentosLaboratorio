@@ -1,4 +1,4 @@
-﻿@page "/calibraciones/nueva"
+@page "/calibraciones/nueva"
 @page "/calibraciones/nueva/{ActivoId:long}"
 
 @using BlazorApp1.Components.Models
@@ -180,30 +180,10 @@ else
         error = "";
 
 
-        if (calibracion.ActivoId <= 0)
+        var validacion = FormValidator.ValidarCalibracion(calibracion);
+        if (!validacion.IsValid)
         {
-            error =
-                "Debe seleccionar un instrumento.";
-
-            return;
-        }
-
-
-        if (calibracion.LaboratorioId <= 0)
-        {
-            error =
-                "Debe seleccionar un laboratorio.";
-
-            return;
-        }
-
-
-        if (string.IsNullOrWhiteSpace(
-                calibracion.Resultado))
-        {
-            error =
-                "Debe seleccionar un resultado.";
-
+            error = validacion.FirstError;
             return;
         }
 

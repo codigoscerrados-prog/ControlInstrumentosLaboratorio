@@ -1,4 +1,4 @@
-﻿@page "/instrumentos/nuevo"
+@page "/instrumentos/nuevo"
 
 @using BlazorApp1.Components.Models
 @using BlazorApp1.Components.Shared
@@ -147,40 +147,10 @@ else
         error = "";
 
 
-        if (string.IsNullOrWhiteSpace(
-                instrumento.Codigo))
+        var validacion = FormValidator.ValidarInstrumento(instrumento);
+        if (!validacion.IsValid)
         {
-            error =
-                "Debe ingresar el código.";
-
-            return;
-        }
-
-
-        if (string.IsNullOrWhiteSpace(
-                instrumento.Nombre))
-        {
-            error =
-                "Debe ingresar el nombre.";
-
-            return;
-        }
-
-
-        if (instrumento.TipoInstrumentoId <= 0)
-        {
-            error =
-                "Debe seleccionar un tipo de instrumento.";
-
-            return;
-        }
-
-
-        if (instrumento.GrupoId <= 0)
-        {
-            error =
-                "Debe seleccionar un grupo instrumental.";
-
+            error = validacion.FirstError;
             return;
         }
 

@@ -1,4 +1,4 @@
-﻿@page "/grupos/editar/{Id:long}"
+@page "/grupos/editar/{Id:long}"
 
 @using BlazorApp1.Components.Models
 @using BlazorApp1.Services
@@ -162,22 +162,10 @@ else
         error = "";
 
 
-        if (string.IsNullOrWhiteSpace(
-                grupo.Codigo))
+        var validacion = FormValidator.ValidarGrupo(grupo);
+        if (!validacion.IsValid)
         {
-            error =
-                "Debe ingresar el código.";
-
-            return;
-        }
-
-
-        if (string.IsNullOrWhiteSpace(
-                grupo.Nombre))
-        {
-            error =
-                "Debe ingresar el nombre.";
-
+            error = validacion.FirstError;
             return;
         }
 

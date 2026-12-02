@@ -1,4 +1,4 @@
-﻿@page "/usuarios/nuevo"
+@page "/usuarios/nuevo"
 
 @using BlazorApp1.Components.Models
 @using BlazorApp1.Services
@@ -141,56 +141,10 @@ else
         usuario.Correo =
             usuario.Correo.Trim();
 
-        if (string.IsNullOrWhiteSpace(
-                usuario.Username))
+        var validacion = FormValidator.ValidarNuevoUsuario(usuario, confirmarPassword);
+        if (!validacion.IsValid)
         {
-            error =
-                "Debe ingresar el usuario.";
-
-            return;
-        }
-
-        if (string.IsNullOrWhiteSpace(
-                usuario.Correo))
-        {
-            error =
-                "Debe ingresar el correo.";
-
-            return;
-        }
-
-        if (string.IsNullOrWhiteSpace(
-                usuario.Password))
-        {
-            error =
-                "Debe ingresar la contraseña.";
-
-            return;
-        }
-
-        if (usuario.Password.Length < 8)
-        {
-            error =
-                "La contraseña debe tener al menos 8 caracteres.";
-
-            return;
-        }
-
-        if (usuario.Password !=
-            confirmarPassword)
-        {
-            error =
-                "Las contraseñas no coinciden.";
-
-            return;
-        }
-
-        if (usuario.Rol != "TECNICO" &&
-            usuario.Rol != "CONSULTA")
-        {
-            error =
-                "El rol seleccionado no está permitido.";
-
+            error = validacion.FirstError;
             return;
         }
 

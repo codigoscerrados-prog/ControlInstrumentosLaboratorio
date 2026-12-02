@@ -1,4 +1,4 @@
-﻿@page "/usuarios/editar/{Login}"
+@page "/usuarios/editar/{Login}"
 
 @using BlazorApp1.Components.Models
 @using BlazorApp1.Services
@@ -260,12 +260,10 @@ else
     {
         error = "";
 
-        if (string.IsNullOrWhiteSpace(
-                usuario.Email))
+        var validacion = FormValidator.ValidarEditarUsuario(usuario, rolSeleccionado, estadoSeleccionado);
+        if (!validacion.IsValid)
         {
-            error =
-                "Debe ingresar el correo.";
-
+            error = validacion.FirstError;
             return;
         }
 

@@ -1,4 +1,4 @@
-﻿@page "/laboratorios/editar/{Id:long}"
+@page "/laboratorios/editar/{Id:long}"
 
 @using BlazorApp1.Components.Models
 @using BlazorApp1.Services
@@ -192,22 +192,10 @@ else
         error = "";
 
 
-        if (string.IsNullOrWhiteSpace(
-                laboratorio.Nombre))
+        var validacion = FormValidator.ValidarLaboratorio(laboratorio);
+        if (!validacion.IsValid)
         {
-            error =
-                "Debe ingresar el nombre.";
-
-            return;
-        }
-
-
-        if (string.IsNullOrWhiteSpace(
-                laboratorio.Ruc))
-        {
-            error =
-                "Debe ingresar el RUC.";
-
+            error = validacion.FirstError;
             return;
         }
 

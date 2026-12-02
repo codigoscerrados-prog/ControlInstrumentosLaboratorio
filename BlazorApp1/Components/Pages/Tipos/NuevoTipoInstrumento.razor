@@ -1,4 +1,4 @@
-﻿@page "/tipos-instrumento/nuevo"
+@page "/tipos-instrumento/nuevo"
 
 @using BlazorApp1.Components.Models
 @using BlazorApp1.Services
@@ -102,12 +102,10 @@
         error = "";
 
 
-        if (string.IsNullOrWhiteSpace(
-                tipo.Nombre))
+        var validacion = FormValidator.ValidarTipoInstrumento(tipo);
+        if (!validacion.IsValid)
         {
-            error =
-                "Debe ingresar el nombre.";
-
+            error = validacion.FirstError;
             return;
         }
 
